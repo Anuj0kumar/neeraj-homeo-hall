@@ -8,11 +8,11 @@ export const SHOP_DEFAULTS = {
   tagline: 'Authentic Homeopathic Medicines & Constitutional Care',
   address:
     'Shop No 2, Bankata, near Janta Inter College, Deoria, Gaura, Uttar Pradesh 274704',
-  phone: '+91 98765 43210',
-  whatsapp: '919876543210',
+  phone: '+91 88878 60617',
+  whatsapp: '918887860617',
   email: 'contact@neerajhomeohall.example',
   openingHours: 'Mon – Sat: 9:00 AM – 8:30 PM | Sun: 10:00 AM – 2:00 PM',
-  isContactSample: true,
+  isContactSample: false,
 };
 
 export const LICENCE_DEFAULTS = {
@@ -33,7 +33,7 @@ export const PHARMACIST_DEFAULTS = {
   fullName: 'Dr. Neeraj Kumar (Sample Profile)',
   qualification: 'BHMS, Registered Homeopathic Practitioner & Dispenser',
   registrationNumber: 'UPH-REG-2020-01947 (SAMPLE)',
-  phone: '+91 98765 43210',
+  phone: '+91 88878 60617',
   email: 'pharmacist@neerajhomeohall.example',
   experience: '8+ Years in Homeopathic Dispensing',
   bio: 'Dedicated to ethical homeopathic dispensing, genuine sealed dilutions, mother tinctures, and clear dosage guidance. Replace this placeholder profile and photo from the Admin Panel.',
