@@ -89,7 +89,7 @@ export function Hero({ shop, stockMeta, medicineCount, inStockCount }) {
       </div>
 
       {/* Store Address, Hours & Pharmacy Snapshot Bar */}
-      <div className="relative bg-gradient-to-b from-emerald-50/50 to-white">
+      <div className="relative bg-[#EDF5F2] border-t border-emerald-900/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
             {/* Store Address */}
@@ -97,38 +97,38 @@ export function Hero({ shop, stockMeta, medicineCount, inStockCount }) {
               href={buildGoogleMapsLink(shop.name, shop.address)}
               target="_blank"
               rel="noopener noreferrer"
-              className="lg:col-span-4 group flex items-start gap-3.5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-soft hover:border-emerald-300 transition-colors"
+              className="lg:col-span-4 group flex items-start gap-3.5 rounded-2xl border-[1.5px] border-slate-300/90 bg-white p-5 shadow-md shadow-slate-300/60 hover:border-emerald-400 hover:shadow-lg transition-all"
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                 <MapPin className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                   Store Address
                 </p>
-                <p className="mt-1 text-sm font-medium text-slate-800 leading-snug">
+                <p className="mt-1 text-sm font-medium text-slate-900 leading-snug">
                   {shop.address}
                 </p>
               </div>
             </a>
 
             {/* Opening Hours */}
-            <div className="lg:col-span-3 flex items-start gap-3.5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-soft">
+            <div className="lg:col-span-3 flex items-start gap-3.5 rounded-2xl border-[1.5px] border-slate-300/90 bg-white p-5 shadow-md shadow-slate-300/60">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                 <Clock className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                   Opening Hours
                 </p>
-                <p className="mt-1 text-sm font-medium text-slate-800 leading-snug">
+                <p className="mt-1 text-sm font-medium text-slate-900 leading-snug">
                   {shop.openingHours}
                 </p>
               </div>
             </div>
 
             {/* Pharmacy Snapshot Card */}
-            <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-soft gap-3">
+            <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border-[1.5px] border-emerald-200 bg-white p-5 shadow-md shadow-emerald-900/10 gap-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shrink-0">

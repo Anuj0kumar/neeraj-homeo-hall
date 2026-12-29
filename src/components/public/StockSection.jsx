@@ -76,7 +76,7 @@ export function StockSection({ shop, stockMeta, medicines }) {
   return (
     <section
       id="stock"
-      className="py-14 sm:py-16 lg:py-20 bg-slate-50/70 border-b border-slate-200/70"
+      className="py-14 sm:py-16 lg:py-20 bg-[#EDF5F2] border-b border-emerald-200/70"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Print-only Header */}
@@ -89,7 +89,7 @@ export function StockSection({ shop, stockMeta, medicines }) {
         {/* Header & Meta */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 no-print">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700 border border-emerald-200/80">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700 border border-emerald-200 shadow-sm">
               <CalendarClock className="h-3.5 w-3.5" />
               Weekly Stock Information
             </div>
@@ -139,10 +139,10 @@ export function StockSection({ shop, stockMeta, medicines }) {
           <button
             type="button"
             onClick={() => setSelectedStatus('All')}
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${
+            className={`flex items-center justify-between rounded-xl border-[1.5px] px-4 py-3 text-left transition-all shadow-md shadow-slate-200/70 ${
               selectedStatus === 'All'
                 ? 'border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500/30'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                : 'border-slate-300/90 bg-white hover:border-slate-400'
             }`}
           >
             <span className="text-xs font-semibold text-slate-600">All Items</span>
@@ -151,10 +151,10 @@ export function StockSection({ shop, stockMeta, medicines }) {
           <button
             type="button"
             onClick={() => setSelectedStatus('In Stock')}
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${
+            className={`flex items-center justify-between rounded-xl border-[1.5px] px-4 py-3 text-left transition-all shadow-md shadow-slate-200/70 ${
               selectedStatus === 'In Stock'
                 ? 'border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500/30'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                : 'border-slate-300/90 bg-white hover:border-slate-400'
             }`}
           >
             <span className="text-xs font-semibold text-emerald-700">In Stock</span>
@@ -165,10 +165,10 @@ export function StockSection({ shop, stockMeta, medicines }) {
           <button
             type="button"
             onClick={() => setSelectedStatus('Low Stock')}
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${
+            className={`flex items-center justify-between rounded-xl border-[1.5px] px-4 py-3 text-left transition-all shadow-md shadow-slate-200/70 ${
               selectedStatus === 'Low Stock'
                 ? 'border-amber-500 bg-amber-50/70 ring-1 ring-amber-500/30'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                : 'border-slate-300/90 bg-white hover:border-slate-400'
             }`}
           >
             <span className="text-xs font-semibold text-amber-700">Low Stock</span>
@@ -179,10 +179,10 @@ export function StockSection({ shop, stockMeta, medicines }) {
           <button
             type="button"
             onClick={() => setSelectedStatus('Out of Stock')}
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all ${
+            className={`flex items-center justify-between rounded-xl border-[1.5px] px-4 py-3 text-left transition-all shadow-md shadow-slate-200/70 ${
               selectedStatus === 'Out of Stock'
                 ? 'border-rose-500 bg-rose-50/70 ring-1 ring-rose-500/30'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                : 'border-slate-300/90 bg-white hover:border-slate-400'
             }`}
           >
             <span className="text-xs font-semibold text-rose-700">Out of Stock</span>
@@ -193,7 +193,7 @@ export function StockSection({ shop, stockMeta, medicines }) {
         </div>
 
         {/* Filter Bar */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-soft mb-5 space-y-4 no-print">
+        <div className="rounded-2xl border-[1.5px] border-slate-300/90 bg-white p-4 sm:p-5 shadow-md shadow-slate-300/60 mb-5 space-y-4 no-print">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             {/* Search */}
             <div className="relative md:col-span-6">
@@ -309,7 +309,7 @@ export function StockSection({ shop, stockMeta, medicines }) {
         ) : (
           <>
             {/* Desktop Table (always shown when printing) */}
-            <div className="hidden md:block print:block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
+            <div className="hidden md:block print:block overflow-hidden rounded-2xl border-[1.5px] border-slate-300/90 bg-white shadow-md shadow-slate-300/60">
               <div className="table-scroll overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                   <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
@@ -405,11 +405,11 @@ export function StockSection({ shop, stockMeta, medicines }) {
             </div>
 
             {/* Mobile Card Layout (hidden when printing) */}
-            <div className="grid grid-cols-1 gap-3 md:hidden no-print">
+            <div className="grid grid-cols-1 gap-3.5 md:hidden no-print">
               {filteredMedicines.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3"
+                  className="rounded-2xl border-[1.5px] border-slate-300/90 border-l-4 border-l-emerald-500 bg-white p-4 shadow-md shadow-slate-300/60 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -469,7 +469,7 @@ export function StockSection({ shop, stockMeta, medicines }) {
         )}
 
         {stockMeta.remarks && (
-          <p className="mt-4 text-xs text-slate-500 leading-relaxed">
+          <p className="mt-4 text-xs text-slate-600 leading-relaxed">
             <strong>Disclaimer:</strong> {stockMeta.remarks}
           </p>
         )}

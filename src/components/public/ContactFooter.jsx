@@ -27,7 +27,7 @@ export function ContactFooter({ shop, licence }) {
   return (
     <>
       {/* Contact Section */}
-      <section id="contact" className="py-14 sm:py-16 lg:py-20 bg-white no-print">
+      <section id="contact" className="py-14 sm:py-16 lg:py-20 bg-slate-100 no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             {/* Left Info */}
@@ -46,12 +46,12 @@ export function ContactFooter({ shop, licence }) {
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-start gap-3.5 rounded-xl border-[1.5px] border-slate-300/90 bg-white p-4 shadow-md shadow-slate-300/50">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                       Shop Address
                     </p>
                     <p className="mt-1 text-sm font-semibold text-slate-900 leading-relaxed">
@@ -62,7 +62,7 @@ export function ContactFooter({ shop, licence }) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start gap-3 rounded-xl border-[1.5px] border-slate-300/90 bg-white p-4 shadow-md shadow-slate-300/50">
                     <Phone className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -76,7 +76,7 @@ export function ContactFooter({ shop, licence }) {
                       </a>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start gap-3 rounded-xl border-[1.5px] border-slate-300/90 bg-white p-4 shadow-md shadow-slate-300/50">
                     <Clock className="h-5 w-5 text-teal-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -90,7 +90,7 @@ export function ContactFooter({ shop, licence }) {
                 </div>
 
                 {shop.email && (
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                  <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-slate-300/90 bg-white px-4 py-3 shadow-md shadow-slate-300/50">
                     <Mail className="h-[18px] w-[18px] text-emerald-600 shrink-0" />
                     <a
                       href={`mailto:${shop.email}`}
@@ -127,7 +127,7 @@ export function ContactFooter({ shop, licence }) {
 
             {/* Right Location Card */}
             <div className="lg:col-span-6">
-              <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 p-7 sm:p-8 text-white shadow-card relative">
+              <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 p-7 sm:p-8 text-white shadow-lg shadow-emerald-950/20 relative">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-teal-400/15 blur-2xl"

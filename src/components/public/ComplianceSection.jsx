@@ -25,12 +25,12 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
   return (
     <section
       id="compliance"
-      className="py-14 sm:py-16 lg:py-20 bg-white border-b border-slate-100 no-print"
+      className="py-14 sm:py-16 lg:py-20 bg-slate-100 border-y border-slate-200/80 no-print"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="max-w-2xl mb-10">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-700 border border-teal-100">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-700 border border-teal-200 shadow-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
             Regulatory Transparency
           </div>
@@ -45,8 +45,8 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Pharmacy Licence Details Card */}
-          <div className="lg:col-span-7 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50/80 to-white px-6 py-4">
+          <div className="lg:col-span-7 flex flex-col rounded-2xl border-[1.5px] border-slate-300/90 bg-white shadow-md shadow-slate-300/60 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-emerald-50/80 to-white px-6 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
                   <FileBadge2 className="h-5 w-5" />
@@ -70,7 +70,7 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
 
             <div className="flex-1 p-6 space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Licence Number
                   </p>
@@ -79,7 +79,7 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Licence Type
                   </p>
@@ -88,7 +88,7 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                   <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <Calendar className="h-3.5 w-3.5 text-emerald-600" />
                     Valid From
@@ -98,7 +98,7 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                   <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <Calendar className="h-3.5 w-3.5 text-teal-600" />
                     Valid To
@@ -108,7 +108,7 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
                   </p>
                 </div>
 
-                <div className="sm:col-span-2 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                   <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <Building2 className="h-3.5 w-3.5 text-emerald-600" />
                     Issuing Authority
@@ -144,7 +144,7 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
           </div>
 
           {/* Registered Pharmacist Card */}
-          <div className="lg:col-span-5 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+          <div className="lg:col-span-5 flex flex-col rounded-2xl border-[1.5px] border-slate-300/90 bg-white shadow-md shadow-slate-300/60 overflow-hidden">
             <div className="relative h-52 sm:h-56 w-full overflow-hidden bg-emerald-700">
               {pharmacist.photo ? (
                 <img
