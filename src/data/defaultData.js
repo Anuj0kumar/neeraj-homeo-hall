@@ -37,7 +37,7 @@ export const PHARMACIST_DEFAULTS = {
   email: 'pharmacist@neerajhomeohall.example',
   experience: '8+ Years in Homeopathic Dispensing',
   bio: 'Dedicated to ethical homeopathic dispensing, genuine sealed dilutions, mother tinctures, and clear dosage guidance. Replace this placeholder profile and photo from the Admin Panel.',
-  photo: '',
+  photo: '/pharmacist.jpg',
   isSample: true,
 };
 

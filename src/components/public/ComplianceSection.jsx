@@ -145,12 +145,12 @@ export function ComplianceSection({ shop, licence, pharmacist }) {
 
           {/* Registered Pharmacist Card */}
           <div className="lg:col-span-5 flex flex-col rounded-2xl border-[1.5px] border-slate-300/90 bg-white shadow-md shadow-slate-300/60 overflow-hidden">
-            <div className="relative h-52 sm:h-56 w-full overflow-hidden bg-emerald-700">
+            <div className="relative h-60 sm:h-64 w-full overflow-hidden bg-emerald-700">
               {pharmacist.photo ? (
                 <img
                   src={pharmacist.photo}
                   alt={pharmacist.fullName}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover object-[center_20%]"
                 />
               ) : (
                 <PharmacistPlaceholderAvatar name={pharmacist.fullName} />
