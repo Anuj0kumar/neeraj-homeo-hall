@@ -16,6 +16,28 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { formatCurrency } from '../../utils/format';
 import { downloadSampleCsvTemplate, parseMedicinesCsv } from '../../utils/csv';
 import { COMMON_BRANDS, POTENCY_FORMS, STOCK_STATUSES } from '../../data/defaultData';
+import { useHoldToConfirm } from '../../utils/motion';
+
+function HoldDeleteButton({ itemName, onConfirm }) {
+  const hold = useHoldToConfirm(onConfirm, 750);
+
+  return (
+    <button
+      type="button"
+      {...hold.bind}
+      title={`Hold to delete ${itemName}`}
+      aria-label={`Hold to delete ${itemName}`}
+      className="relative overflow-hidden rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors select-none"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 bg-rose-200/90 transition-none"
+        style={{ height: `${hold.progress}%` }}
+      />
+      <Trash2 className="relative h-4 w-4" />
+    </button>
+  );
+}
 
 const EMPTY_MEDICINE = {
   name: '',
@@ -42,6 +64,7 @@ export function StockManagerTab({
 }) {
   const [metaForm, setMetaForm] = useState(stockMeta);
   const [search, setSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [medForm, setMedForm] = useState(EMPTY_MEDICINE);
@@ -140,9 +163,6 @@ export function StockManagerTab({
   };
 
   const handleDelete = (item) => {
-    if (!window.confirm(`Remove "${item.name} (${item.potencyForm})" from the weekly stock list?`)) {
-      return;
-    }
     const res = onDeleteMedicine(item.id);
     if (res?.ok) {
       notify(`Deleted "${item.name}".`);
@@ -256,16 +276,30 @@ export function StockManagerTab({
         </div>
       </form>
 
-      {/* Toolbar */}
+      {/* Toolbar (1. Search expand) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <div
+          className={`relative flex-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            searchFocused ? 'max-w-xl' : 'max-w-md'
+          }`}
+        >
+          <Search
+            className={`pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 transition-all duration-200 ${
+              searchFocused ? 'text-emerald-600 scale-110' : 'text-slate-400'
+            }`}
+          />
           <input
             type="search"
             value={search}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search medicines in stock..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm focus:border-emerald-500"
+            className={`w-full rounded-xl border bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-all duration-300 ${
+              searchFocused
+                ? 'border-emerald-500 ring-2 ring-emerald-500/15'
+                : 'border-slate-200'
+            }`}
           />
         </div>
 
@@ -403,14 +437,10 @@ export function StockManagerTab({
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item)}
-                          title="Delete medicine"
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                        <HoldDeleteButton
+                          itemName={item.name}
+                          onConfirm={() => handleDelete(item)}
+                        />
                       </div>
                     </td>
                   </tr>

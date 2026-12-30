@@ -35,6 +35,40 @@ export function buildGoogleMapsLink(shopName, address) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+export function buildGoogleMapsEmbedLink(shopName, address) {
+  const query = [shopName, address].filter(Boolean).join(', ');
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+}
+
+/**
+ * Compute live Open / Closed status based on standard shop schedule:
+ * Mon–Sat: 9:00 AM – 8:30 PM | Sun: 10:00 AM – 2:00 PM
+ */
+export function getOpenStatus(now = new Date()) {
+  const day = now.getDay(); // 0 = Sun, 1..6 = Mon..Sat
+  const minutes = now.getHours() * 60 + now.getMinutes();
+
+  if (day === 0) {
+    const isOpen = minutes >= 10 * 60 && minutes < 14 * 60;
+    return isOpen
+      ? { isOpen: true, label: 'Open Now', detail: 'Closes 2:00 PM' }
+      : { isOpen: false, label: 'Closed', detail: 'Opens Mon 9:00 AM' };
+  }
+
+  const isOpen = minutes >= 9 * 60 && minutes < 20 * 60 + 30;
+  if (isOpen) {
+    return { isOpen: true, label: 'Open Now', detail: 'Closes 8:30 PM' };
+  }
+  if (minutes < 9 * 60) {
+    return { isOpen: false, label: 'Closed', detail: 'Opens 9:00 AM' };
+  }
+  return {
+    isOpen: false,
+    label: 'Closed',
+    detail: day === 6 ? 'Opens Sun 10:00 AM' : 'Opens 9:00 AM',
+  };
+}
+
 /**
  * Compress an uploaded image file to a base64 JPEG/PNG data URL so it fits
  * comfortably in localStorage for the MVP.

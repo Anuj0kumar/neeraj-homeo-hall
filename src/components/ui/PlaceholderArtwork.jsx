@@ -8,7 +8,7 @@ import { formatDisplayDate } from '../../utils/format';
  */
 export function SampleLicencePreview({ licence, shop }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border-2 border-dashed border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 p-6 sm:p-8 text-slate-800">
+    <div className="relative overflow-hidden rounded-xl border-2 border-dashed border-emerald-300/70 bg-gradient-to-br from-emerald-50/55 via-white/45 to-teal-50/55 backdrop-blur-md p-6 sm:p-8 text-slate-800 shadow-inner">
       {/* Watermark */}
       <div
         aria-hidden="true"
@@ -40,23 +40,23 @@ export function SampleLicencePreview({ licence, shop }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div className="rounded-lg bg-white/90 p-3.5 border border-slate-200/80">
-            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Licence Number</p>
+          <div className="rounded-lg matt-glass-tile p-3.5">
+            <p className="text-xs font-medium text-slate-600 uppercase tracking-wide">Licence Number</p>
             <p className="mt-1 font-mono font-bold text-slate-900">{licence.licenceNumber}</p>
           </div>
-          <div className="rounded-lg bg-white/90 p-3.5 border border-slate-200/80">
-            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Validity Period</p>
+          <div className="rounded-lg matt-glass-tile p-3.5">
+            <p className="text-xs font-medium text-slate-600 uppercase tracking-wide">Validity Period</p>
             <p className="mt-1 font-semibold text-slate-900">
               {formatDisplayDate(licence.validFrom)} – {formatDisplayDate(licence.validTo)}
             </p>
           </div>
-          <div className="rounded-lg bg-white/90 p-3.5 border border-slate-200/80 sm:col-span-2">
-            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Licensed Premises</p>
+          <div className="rounded-lg matt-glass-tile p-3.5 sm:col-span-2">
+            <p className="text-xs font-medium text-slate-600 uppercase tracking-wide">Licensed Premises</p>
             <p className="mt-1 font-semibold text-slate-900">{shop.name}</p>
-            <p className="text-slate-600">{shop.address}</p>
+            <p className="text-slate-700">{shop.address}</p>
           </div>
-          <div className="rounded-lg bg-white/90 p-3.5 border border-slate-200/80 sm:col-span-2">
-            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Issuing Authority</p>
+          <div className="rounded-lg matt-glass-tile p-3.5 sm:col-span-2">
+            <p className="text-xs font-medium text-slate-600 uppercase tracking-wide">Issuing Authority</p>
             <p className="mt-1 font-medium text-slate-800">{licence.issuingAuthority}</p>
           </div>
         </div>

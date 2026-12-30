@@ -18,10 +18,6 @@ export function AdminPage({ data, actions, notify }) {
   };
 
   const handleResetDemo = () => {
-    const confirmed = window.confirm(
-      'Reset all shop details, licence info, pharmacist profile, and weekly stock back to the default sample data?'
-    );
-    if (!confirmed) return;
     const res = actions.resetDemoData();
     if (res?.ok) {
       notify('All data reset to initial sample defaults.');

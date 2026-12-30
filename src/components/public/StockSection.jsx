@@ -1,25 +1,45 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   Printer,
   Download,
+  Check,
   CalendarClock,
   SlidersHorizontal,
   PackageSearch,
   X,
   Building,
+  MessageCircle,
 } from 'lucide-react';
 import { StatusBadge } from '../ui/StatusBadge';
+import { FilterSelect } from '../ui/FilterSelect';
 import { PrintHeader } from './PrintHeader';
-import { formatCurrency, formatDisplayDate } from '../../utils/format';
+import { buildWhatsAppLink, formatCurrency, formatDisplayDate } from '../../utils/format';
 import { exportStockToCsv } from '../../utils/csv';
 import { STOCK_STATUSES } from '../../data/defaultData';
+
+const BRAND_PILL_STYLES = {
+  SBL: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  'Dr. Reckeweg': 'bg-teal-50 text-teal-800 border-teal-200',
+  Schwabe: 'bg-sky-50 text-sky-800 border-sky-200',
+  "Bakson's": 'bg-indigo-50 text-indigo-800 border-indigo-200',
+};
 
 export function StockSection({ shop, stockMeta, medicines }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
+  const [selectedPotency, setSelectedPotency] = useState('All');
   const [showHospitalColumns, setShowHospitalColumns] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [skeletonLoading, setSkeletonLoading] = useState(true);
+  const [exportState, setExportState] = useState('idle'); // 'idle' | 'progress' | 'done'
+
+  // 2. Skeleton handoff on initial render
+  useEffect(() => {
+    const timer = setTimeout(() => setSkeletonLoading(false), 320);
+    return () => clearTimeout(timer);
+  }, []);
 
   const brandOptions = useMemo(() => {
     const unique = Array.from(
@@ -28,18 +48,25 @@ export function StockSection({ shop, stockMeta, medicines }) {
     return unique;
   }, [medicines]);
 
+  const potencyOptions = useMemo(() => {
+    const preferredOrder = ['30C', '200C', '1M', 'Mother Tincture', 'Syrup', 'Drops', 'Tablets'];
+    const present = new Set(medicines.map((m) => m.potencyForm).filter(Boolean));
+    return preferredOrder.filter((p) => present.has(p));
+  }, [medicines]);
+
   const filteredMedicines = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return medicines.filter((m) => {
       const matchesBrand = selectedBrand === 'All' || m.brand === selectedBrand;
       const matchesStatus = selectedStatus === 'All' || m.status === selectedStatus;
-      if (!matchesBrand || !matchesStatus) return false;
+      const matchesPotency = selectedPotency === 'All' || m.potencyForm === selectedPotency;
+      if (!matchesBrand || !matchesStatus || !matchesPotency) return false;
       if (!q) return true;
       return [m.name, m.genericName, m.potencyForm, m.brand, m.manufacturer, m.packSize]
         .filter(Boolean)
         .some((field) => field.toLowerCase().includes(q));
     });
-  }, [medicines, searchQuery, selectedBrand, selectedStatus]);
+  }, [medicines, searchQuery, selectedBrand, selectedStatus, selectedPotency]);
 
   const statusCounts = useMemo(() => {
     return medicines.reduce(
@@ -52,21 +79,32 @@ export function StockSection({ shop, stockMeta, medicines }) {
   }, [medicines]);
 
   const hasActiveFilters =
-    searchQuery.trim() !== '' || selectedBrand !== 'All' || selectedStatus !== 'All';
+    searchQuery.trim() !== '' ||
+    selectedBrand !== 'All' ||
+    selectedStatus !== 'All' ||
+    selectedPotency !== 'All';
 
   const clearFilters = () => {
     setSearchQuery('');
     setSelectedBrand('All');
     setSelectedStatus('All');
+    setSelectedPotency('All');
   };
 
+  // 7. Button to progress for Export CSV
   const handleExportCsv = () => {
-    exportStockToCsv({
-      shop,
-      stockMeta,
-      medicines: filteredMedicines,
-      showHospitalColumns,
-    });
+    if (exportState !== 'idle') return;
+    setExportState('progress');
+    setTimeout(() => {
+      exportStockToCsv({
+        shop,
+        stockMeta,
+        medicines: filteredMedicines,
+        showHospitalColumns,
+      });
+      setExportState('done');
+      setTimeout(() => setExportState('idle'), 1200);
+    }, 450);
   };
 
   const handlePrint = () => {
@@ -76,7 +114,7 @@ export function StockSection({ shop, stockMeta, medicines }) {
   return (
     <section
       id="stock"
-      className="py-14 sm:py-16 lg:py-20 bg-[#EDF5F2] border-b border-emerald-200/70"
+      className="py-14 sm:py-16 lg:py-20 bg-slate-100 border-y border-slate-200/80"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Print-only Header */}
@@ -124,11 +162,34 @@ export function StockSection({ shop, stockMeta, medicines }) {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors"
+                disabled={exportState === 'progress'}
+                className="relative overflow-hidden inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-700 hover:bg-emerald-50 transition-all min-w-[118px] justify-center"
                 title="Export CSV with Neeraj Homeo Hall header"
               >
-                <Download className="h-4 w-4" />
-                <span>Export CSV</span>
+                {exportState === 'progress' && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 bg-emerald-100/90 transition-all duration-500 w-full animate-pulse"
+                  />
+                )}
+                <span className="relative inline-flex items-center gap-1.5">
+                  {exportState === 'done' ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-600" />
+                      <span>Exported</span>
+                    </>
+                  ) : exportState === 'progress' ? (
+                    <>
+                      <span className="h-3.5 w-3.5 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
+                      <span>Preparing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4" />
+                      <span>Export CSV</span>
+                    </>
+                  )}
+                </span>
               </button>
             </div>
           </div>
@@ -194,55 +255,87 @@ export function StockSection({ shop, stockMeta, medicines }) {
 
         {/* Filter Bar */}
         <div className="rounded-2xl border-[1.5px] border-slate-300/90 bg-white p-4 sm:p-5 shadow-md shadow-slate-300/60 mb-5 space-y-4 no-print">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-            {/* Search */}
-            <div className="relative md:col-span-6">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="flex flex-col md:flex-row gap-3">
+            {/* 1. Search expand */}
+            <div
+              className={`relative transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                searchFocused ? 'md:flex-[1.9]' : 'md:flex-[1.25]'
+              }`}
+            >
+              <Search
+                className={`pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 transition-all duration-200 ${
+                  searchFocused ? 'text-emerald-600 scale-110' : 'text-slate-400'
+                }`}
+              />
               <input
                 type="search"
                 value={searchQuery}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search medicine, potency (30C, 200C, 1M, Syrup), brand, or generic name..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white transition-colors"
+                className={`w-full rounded-xl border py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-300 ${
+                  searchFocused
+                    ? 'border-emerald-500 bg-white shadow-sm ring-2 ring-emerald-500/15'
+                    : 'border-slate-200 bg-slate-50/70'
+                }`}
               />
             </div>
 
             {/* Brand Filter */}
-            <div className="md:col-span-3">
-              <select
+            <div className="md:flex-[0.65]">
+              <FilterSelect
                 value={selectedBrand}
-                onChange={(e) => setSelectedBrand(e.target.value)}
-                aria-label="Filter by brand or manufacturer"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:bg-white"
-              >
-                <option value="All">All Brands / Manufacturers</option>
-                {brandOptions.map((brand) => (
-                  <option key={brand} value={brand}>
-                    {brand}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedBrand}
+                ariaLabel="Filter by brand or manufacturer"
+                options={[
+                  { value: 'All', label: 'All Brands / Manufacturers' },
+                  ...brandOptions.map((brand) => ({ value: brand, label: brand })),
+                ]}
+              />
             </div>
 
             {/* Status Filter */}
-            <div className="md:col-span-3">
-              <select
+            <div className="md:flex-[0.6]">
+              <FilterSelect
                 value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-                aria-label="Filter by stock status"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:bg-white"
-              >
-                <option value="All">All Stock Statuses</option>
-                {STOCK_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedStatus}
+                ariaLabel="Filter by stock status"
+                options={[
+                  { value: 'All', label: 'All Stock Statuses' },
+                  ...STOCK_STATUSES.map((status) => ({ value: status, label: status })),
+                ]}
+              />
             </div>
           </div>
 
-          {/* Hospital Pharmacy Toggle + Count */}
+          {/* Potency / Form Quick-Filter Chips */}
+          {potencyOptions.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto table-scroll pb-0.5">
+              <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">
+                Potency:
+              </span>
+              {['All', ...potencyOptions].map((potency) => {
+                const active = selectedPotency === potency;
+                return (
+                  <button
+                    key={potency}
+                    type="button"
+                    onClick={() => setSelectedPotency(potency)}
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/70 hover:text-emerald-800'
+                    }`}
+                  >
+                    {potency === 'All' ? 'All Forms' : potency}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* 4. Toggle squash + Count */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
             <label className="inline-flex items-center gap-3 cursor-pointer select-none group">
               <button
@@ -250,13 +343,15 @@ export function StockSection({ shop, stockMeta, medicines }) {
                 role="switch"
                 aria-checked={showHospitalColumns}
                 onClick={() => setShowHospitalColumns((prev) => !prev)}
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-all duration-200 active:scale-95 ${
                   showHospitalColumns ? 'bg-emerald-600' : 'bg-slate-200 group-hover:bg-slate-300'
                 }`}
               >
                 <span
-                  className={`inline-block h-[18px] w-[18px] transform rounded-full bg-white shadow transition-transform ${
-                    showHospitalColumns ? 'translate-x-[22px]' : 'translate-x-1'
+                  className={`inline-block h-[18px] w-[18px] group-active:w-[22px] transform rounded-full bg-white shadow transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                    showHospitalColumns
+                      ? 'translate-x-[22px] group-active:translate-x-[18px]'
+                      : 'translate-x-1'
                   }`}
                 />
               </button>
@@ -286,8 +381,40 @@ export function StockSection({ shop, stockMeta, medicines }) {
           </div>
         </div>
 
-        {/* Empty State */}
-        {filteredMedicines.length === 0 ? (
+        {/* 2. Skeleton handoff OR Empty State OR Real Results */}
+        {skeletonLoading ? (
+          <>
+            <div className="hidden md:block overflow-hidden rounded-2xl border-[1.5px] border-slate-300/90 bg-white shadow-md shadow-slate-300/60 p-4 space-y-3 no-print">
+              {[0, 1, 2, 3, 4].map((row) => (
+                <div key={row} className="grid grid-cols-6 gap-4 items-center py-2">
+                  <div className="h-4 rounded skeleton-shimmer col-span-2" />
+                  <div className="h-4 rounded skeleton-shimmer" />
+                  <div className="h-4 rounded skeleton-shimmer" />
+                  <div className="h-5 rounded-full skeleton-shimmer" />
+                  <div className="h-4 rounded skeleton-shimmer" />
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 gap-3.5 md:hidden no-print">
+              {[0, 1, 2].map((card) => (
+                <div
+                  key={card}
+                  className="rounded-2xl border-[1.5px] border-slate-300/90 bg-white p-4 shadow-md shadow-slate-300/60 space-y-3"
+                >
+                  <div className="flex justify-between gap-3">
+                    <div className="h-4 w-40 rounded skeleton-shimmer" />
+                    <div className="h-5 w-20 rounded-full skeleton-shimmer" />
+                  </div>
+                  <div className="h-3.5 w-28 rounded skeleton-shimmer" />
+                  <div className="flex justify-between pt-2 border-t border-slate-100">
+                    <div className="h-4 w-24 rounded skeleton-shimmer" />
+                    <div className="h-4 w-16 rounded skeleton-shimmer" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : filteredMedicines.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
               <PackageSearch className="h-6 w-6" />
@@ -309,7 +436,7 @@ export function StockSection({ shop, stockMeta, medicines }) {
         ) : (
           <>
             {/* Desktop Table (always shown when printing) */}
-            <div className="hidden md:block print:block overflow-hidden rounded-2xl border-[1.5px] border-slate-300/90 bg-white shadow-md shadow-slate-300/60">
+            <div className="hidden md:block print:block overflow-hidden rounded-2xl border-[1.5px] border-slate-300/90 bg-white shadow-md shadow-slate-300/60 animate-handoff">
               <div className="table-scroll overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                   <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
@@ -348,10 +475,21 @@ export function StockSection({ shop, stockMeta, medicines }) {
                           MRP / PTC
                         </th>
                       )}
+                      <th scope="col" className="px-3 py-3.5 whitespace-nowrap text-right no-print">
+                        Ask
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
-                    {filteredMedicines.map((item) => (
+                    {filteredMedicines.map((item) => {
+                      const brandStyle =
+                        BRAND_PILL_STYLES[item.brand] ||
+                        'bg-slate-100 text-slate-800 border-slate-200';
+                      const askUrl = buildWhatsAppLink(
+                        shop.whatsapp,
+                        `Hello ${shop.name}, I would like to check availability of ${item.name} (${item.potencyForm}, ${item.brand} - ${item.packSize}).`
+                      );
+                      return (
                       <tr
                         key={item.id}
                         className="hover:bg-emerald-50/30 transition-colors"
@@ -370,7 +508,11 @@ export function StockSection({ shop, stockMeta, medicines }) {
                           </span>
                         </td>
                         <td className="px-3 py-3 max-w-[190px]">
-                          <p className="font-semibold text-slate-800 leading-tight">{item.brand}</p>
+                          <span
+                            className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-bold leading-tight ${brandStyle}`}
+                          >
+                            {item.brand}
+                          </span>
                           {item.manufacturer && (
                             <p className="text-[11px] text-slate-500 mt-0.5 leading-tight truncate" title={item.manufacturer}>
                               {item.manufacturer}
@@ -397,16 +539,37 @@ export function StockSection({ shop, stockMeta, medicines }) {
                             {formatCurrency(item.mrp ?? item.ptc)}
                           </td>
                         )}
+                        <td className="px-3 py-3 whitespace-nowrap text-right no-print">
+                          <a
+                            href={askUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`Ask about ${item.name} on WhatsApp`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/80 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white transition-colors"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            <span>Ask</span>
+                          </a>
+                        </td>
                       </tr>
-                    ))}
+                    );
+                    })}
                   </tbody>
                 </table>
               </div>
             </div>
 
             {/* Mobile Card Layout (hidden when printing) */}
-            <div className="grid grid-cols-1 gap-3.5 md:hidden no-print">
-              {filteredMedicines.map((item) => (
+            <div className="grid grid-cols-1 gap-3.5 md:hidden no-print animate-handoff">
+              {filteredMedicines.map((item) => {
+                const brandStyle =
+                  BRAND_PILL_STYLES[item.brand] ||
+                  'bg-slate-100 text-slate-800 border-slate-200';
+                const askUrl = buildWhatsAppLink(
+                  shop.whatsapp,
+                  `Hello ${shop.name}, I would like to check availability of ${item.name} (${item.potencyForm}, ${item.brand} - ${item.packSize}).`
+                );
+                return (
                 <article
                   key={item.id}
                   className="rounded-2xl border-[1.5px] border-slate-300/90 border-l-4 border-l-emerald-500 bg-white p-4 shadow-md shadow-slate-300/60 space-y-3"
@@ -416,10 +579,18 @@ export function StockSection({ shop, stockMeta, medicines }) {
                       <h3 className="font-bold text-slate-900 text-base leading-snug">
                         {item.name}
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        <span className="font-semibold text-slate-700">{item.brand}</span>
-                        {item.manufacturer ? ` • ${item.manufacturer}` : ''}
-                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-bold ${brandStyle}`}
+                        >
+                          {item.brand}
+                        </span>
+                        {item.manufacturer && (
+                          <span className="text-xs text-slate-500 truncate max-w-[180px]">
+                            {item.manufacturer}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <StatusBadge status={item.status} compact />
                   </div>
@@ -439,31 +610,44 @@ export function StockSection({ shop, stockMeta, medicines }) {
                       <span className="text-slate-500 font-medium">{item.packSize}</span>
                     </div>
 
-                    {showHospitalColumns ? (
-                      <div className="flex items-center gap-3 text-xs tabular-nums">
-                        <span className="text-slate-600">
-                          PTR: <strong className="text-slate-800">{formatCurrency(item.ptr)}</strong>
-                        </span>
-                        <span className="text-teal-700">
-                          PTC:{' '}
-                          <strong className="text-slate-900 text-sm">
-                            {formatCurrency(item.ptc ?? item.mrp)}
-                          </strong>
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="text-right tabular-nums">
-                        <span className="text-[11px] font-medium text-slate-500 mr-1.5">
-                          MRP/PTC
-                        </span>
-                        <span className="text-base font-extrabold text-slate-900">
-                          {formatCurrency(item.mrp ?? item.ptc)}
-                        </span>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-3">
+                      {showHospitalColumns ? (
+                        <div className="flex items-center gap-2.5 text-xs tabular-nums">
+                          <span className="text-slate-600">
+                            PTR: <strong className="text-slate-800">{formatCurrency(item.ptr)}</strong>
+                          </span>
+                          <span className="text-teal-700">
+                            PTC:{' '}
+                            <strong className="text-slate-900 text-sm">
+                              {formatCurrency(item.ptc ?? item.mrp)}
+                            </strong>
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="text-right tabular-nums">
+                          <span className="text-[11px] font-medium text-slate-500 mr-1">
+                            MRP
+                          </span>
+                          <span className="text-base font-extrabold text-slate-900">
+                            {formatCurrency(item.mrp ?? item.ptc)}
+                          </span>
+                        </div>
+                      )}
+
+                      <a
+                        href={askUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white transition-colors"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        <span>Ask</span>
+                      </a>
+                    </div>
                   </div>
                 </article>
-              ))}
+              );
+              })}
             </div>
           </>
         )}
